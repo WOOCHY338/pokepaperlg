@@ -1101,11 +1101,11 @@ async function cloudLoad() {
 const bagAdd = (id, n = 1) => { save.bag[id] = (save.bag[id] || 0) + n; if (save.bag[id] <= 0) delete save.bag[id]; };
 const monByUid = uid => save.mons.find(m => m.uid === uid);
 const teamMons = () => save.team.map(monByUid).filter(Boolean);
-function monCP(m) {   // 전투력: 능력치(레벨·강화·개체값 포함)로 계산
+function monCP(m) {   // 전투력 = 6가지 능력치 합 (레벨·강화·개체값 포함)
   try {
     m = { species: m.species, level: m.level, enh: m.enh, ivs: m.ivs, hp: 1, maxHp: 0 }; PP.recalc(m);   // 배틀 중 변화와 상관없이 늘 같은 값
-    const s = m.stats || {}, off = Math.max(s.atk | 0, s.spa | 0), bulk = Math.sqrt(((s.def | 0) + (s.spd | 0)) / 2), hp = Math.sqrt(m.maxHp | 0), spe = 1 + (s.spe | 0) / 400;
-    return Math.max(10, Math.round(off * bulk * hp * spe / 10));
+    const s = m.stats || {};   // CP = HP + 공격 + 방어 + 특공 + 특방 + 스피드
+    return (m.maxHp | 0) + (s.atk | 0) + (s.def | 0) + (s.spa | 0) + (s.spd | 0) + (s.spe | 0);
   } catch (e) { return 10; }
 }
 const teamCP = list => list.reduce((a, m) => a + monCP(m), 0);
@@ -2687,7 +2687,7 @@ function mtFoundHide() {
 // 롤처럼: 상대를 찾으면 누구인지 보여 주고 수락/거절 (10초)
 function mtFoundShow(net, onAccept, onDecline) {
   const box = $('mt-found');
-  for (const id of ['mt-title', 'mt-time', 'mt-info']) if ($(id)) $(id).style.display = 'none';
+  for (const id of ['mt-title', 'mt-time', 'mt-info', 'mt-ai']) if ($(id)) $(id).style.display = 'none';
   const r = document.querySelector('#scr-match .radar'); if (r) r.style.display = 'none';
   const mine = teamMons();
   const opp = (Array.isArray(net.oppTeam) ? net.oppTeam : []).filter(m => m && PP.SPECIES[m.species]).slice(0, 3).map(sanitizeMon);
@@ -2716,7 +2716,7 @@ function mmTick(noTime) {
   if (!MM.on) return;
   const sec = Math.floor((Date.now() - MM.start) / 1000);
   $('mt-time').textContent = sec + '초';
-  if (sec >= 5 && MM.mode !== 'ranked') $('mt-ai').style.display = '';
+  if (sec >= 5 && MM.mode !== 'ranked' && !MM.busy) $('mt-ai').style.display = '';
   if (!MM.busy) mmSend('seek', { id: CLIENT_ID, mode: MM.mode, tier: myTier(), name: save.name });
 }
 function compatible(p) { return p && p.id !== CLIENT_ID && p.mode === MM.mode; }   // 경쟁전도 티어 상관없이 매칭 (사용자 결정)
@@ -2747,7 +2747,11 @@ function startAiTrainer(mode) {
   let base = teamAvg(), ai = 'normal';
   if (mode === 'ranked') { const t = myTier(); base += clamp(t - 2, -2, 5); ai = t <= 1 ? 'easy' : t <= 3 ? 'normal' : 'hard'; }
   const name = TRAINERS[rint(0, TRAINERS.length - 1)];
-  startLocalBattle({ kind: 'ai', mode, oppTeam: makeAiTeam(n, base, mode !== 'ranked' && base < 25), oppName: name, ai });
+  const oppTeam = makeAiTeam(n, base, mode !== 'ranked' && base < 25);
+  // AI전도 매치 발견 → 수락해야 시작
+  show('match'); $('mt-status').textContent = '';
+  mtFoundShow({ oppName: name, oppTier: null, oppTeam }, () => { mtFoundHide(); startLocalBattle({ kind: 'ai', mode, oppTeam, oppName: name, ai }); },
+    timeout => { mtFoundHide(); toast(timeout ? '시간 안에 수락하지 않아서 매칭이 취소됐어요' : '매치를 거절했어요'); goMain(); });
 }
 
 // room link over a broadcast channel
@@ -2801,14 +2805,16 @@ function joinRoom(room, isHost, oppId) {
         if (!net.shown) {
           net.shown = Date.now();
           $('mt-status').textContent = '';
-          mtFoundShow(net, () => { net.myOk = true; link.send({ t: 'ok' }); maybeStart(); }, timeout => {
+          mtFoundShow(net, () => { net.myOk = true; link.send({ t: 'ok' }); maybeStart(); if (!isHost && net.pendingStart && !net.started) { const ps = net.pendingStart; net.pendingStart = null; guestStart(ps); } }, timeout => {
             net.close(true); mmCleanup(); mtFoundHide();
             toast(timeout ? '시간 안에 수락하지 않아서 매칭이 취소됐어요' : '매치를 거절했어요'); goMain();
           });
         }
         break;
       case 'ok': net.oppOk = true; maybeStart(); break;
-      case 'start': if (!isHost && !net.started) guestStart(m); break;
+      case 'start':   // 내가 수락하기 전엔 시작 안 함 (옛 버전 상대가 바로 시작해도 기다림)
+        if (!isHost && !net.started) { if (useAccept && !net.myOk) net.pendingStart = m; else guestStart(m); }
+        break;
       case 'step': if (!isHost) { net.stepMsgs = net.stepMsgs || {}; net.stepMsgs[m.seq] = m; const w = net.stepWaiters[m.seq]; if (w) w(m); } break;
       case 'in': if (isHost) { if (m.seq < net.seq && net.last) link.send(net.last); else if (m.seq === net.seq) { net.inbox[m.seq] = m.a; const w = net.guestWaiter; if (w) w(); } } break;
       case 'ping': if (isHost && net.started && m.seq < net.seq && net.last) link.send(net.last); break;
