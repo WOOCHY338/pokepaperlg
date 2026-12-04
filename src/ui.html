@@ -675,7 +675,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
 .ppi-panel.on .ppi-bub{animation-delay:.4s}
 @keyframes ppiBub{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 .ppi-nar{top:6px;left:6px;max-width:74%;background:#fff3b8;border:2.5px solid var(--ink);padding:1px 9px;box-shadow:2px 2px 0 var(--ink);rotate:-1deg;
-  font-family:'Gaegu';font-weight:700;font-size:clamp(14px,.9vw + 9px,20px);line-height:1.25}
+  font-family:'Gaegu';font-weight:700;font-size:clamp(14px,.9vw + 9px,20px);line-height:1.25;word-break:keep-all}
 .ppi-bub{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 12px;max-width:50%;box-shadow:2px 2px 0 var(--ink);
   font-size:clamp(13px,.9vw + 8px,20px);line-height:1.25;word-break:keep-all}
 .ppi-bub::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0}
@@ -3588,7 +3588,7 @@ function showIntro() {
       ${mon('lucario', 336, 16, 186, { flip: true, cls: 'jump' })}
       ${mon('pikachu', 118, 118, 104)}${mon('bulbasaur', 196, 140, 88)}
       <text x="176" y="122" font-family="Jua" font-size="34" fill="#e05a47" stroke="${K}" stroke-width="1.5">!!</text>`)
-      + nar('그런데 짝꿍 공책에서 누군가 튀어나왔다!')
+      + nar('그런데 짝꿍 공책에서 누군가…!')
       + sfx('부스럭!', 'right:4%;bottom:12%')
       + bub('흥, 한판 붙자!', 'left:36%;top:38%;max-width:30%', 'r');
 
