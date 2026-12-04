@@ -11,7 +11,7 @@ const rep = (a, b) => { if (!html.includes(a)) throw new Error('리그전 연결
 rep('function persist() {\n  if (!save) return;', 'function persist() {\n  if (!save || LG) return;');
 rep("function goMain() {\n  if (!save) return show('auth');", "function goMain() {\n  if (LG) return LG.home();\n  if (!save) return show('auth');");
 rep("  if (ctx.cleanup) try { ctx.cleanup(); } catch (e) {}\n  const me = ctx.me, b = ctx.battle;", "  if (ctx.cleanup) try { ctx.cleanup(); } catch (e) {}\n  if (LG && ctx.mode === 'tourney') return LG.finish(ctx, r);\n  const me = ctx.me, b = ctx.battle;");
-rep("league: '포켓리그' })[ctx.mode]", "league: '포켓리그', tourney: '🏆 리그전' })[ctx.mode]");
+rep("league: '포켓리그', ", "league: '포켓리그', tourney: '🏆 리그전', ");
 rep('(async function boot() {\n  show(\'auth\');', '(async function boot() {\n  if (LG) return LG.boot();\n  show(\'auth\');');
 rep('<title>', '<title>리그전 · ');
 // 관전자 ping(seq -1)은 상대 생존 신호로 치지 않음 + 최신 상태를 다시 보내 줌

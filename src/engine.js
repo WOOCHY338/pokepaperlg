@@ -246,6 +246,19 @@ var MOVE_ROWS = [
  ['nobleroar','부르짖기','normal','status',0,100,30,{foeStats:{atk:-1,spa:-1}},'위협하듯 울부짖어 상대의 공격과 특수공격을 1랭크씩 떨어뜨린다.'],
  ['gigaimpact','기가임팩트','normal','physical',150,90,5,{recharge:true},'온 힘을 다해 부딪친다. 다음 턴은 움직일 수 없다.'],
  ['bodypress','바디프레스','fighting','physical',80,100,10,{useOwnDef:true},'몸으로 덮쳐 누른다. 자신의 공격 대신 방어가 높을수록 데미지가 커진다.'],
+ ['magicalleaf','매지컬리프','grass','special',60,0,20,{},'이상한 잎사귀를 흩뿌린다. 반드시 명중한다.'],
+ ['leafage','나뭇잎','grass','physical',40,100,40,{},'잎사귀를 날려 공격한다.'],
+ ['branchpoke','가지찌르기','grass','physical',40,100,40,{},'뾰족한 나뭇가지로 찔러서 공격한다.'],
+ ['woodhammer','우드해머','grass','physical',120,100,15,{recoil:1/3},'단단한 몸통을 부딪친다. 준 데미지의 1/3을 반동으로 받는다.'],
+ ['astonish','놀래키기','ghost','physical',30,100,15,{sec:{chance:30,flinch:true}},'갑자기 큰 소리로 놀래킨다. 30% 확률로 상대를 풀죽게 한다.'],
+ ['peck','쪼기','flying','physical',35,100,35,{},'뾰족한 부리로 쪼아서 공격한다.'],
+ ['shadowsneak','야습','ghost','physical',40,100,30,{priority:1},'그림자를 늘려 뒤에서 공격한다. 반드시 먼저 공격할 수 있다.'],
+ ['pluck','쪼아대기','flying','physical',60,100,20,{},'부리로 마구 쪼아서 공격한다.'],
+ ['suckerpunch','기습','dark','physical',70,100,5,{priority:1},'상대보다 먼저 기습한다.'],
+ ['leafblade','리프블레이드','grass','physical',90,100,15,{crit:1},'잎사귀를 칼처럼 휘둘러 벤다. 급소에 맞기 쉽다.'],
+ ['featherdance','깃털댄스','flying','status',0,100,15,{foeStats:{atk:-2}},'깃털을 흩뿌려 상대의 공격을 2랭크 떨어뜨린다.'],
+ ['bravebird','브레이브버드','flying','physical',120,100,15,{recoil:1/3},'날개를 접고 낮게 날아 돌진한다. 준 데미지의 1/3을 반동으로 받는다.'],
+ ['uproar','소란','normal','special',90,100,10,{},'시끄럽게 떠들어 공격한다.'],
  ['struggle','발버둥','typeless','physical',50,0,1,{struggle:true},'쓸 수 있는 기술이 없을 때 발버둥친다. 최대 HP의 1/4을 반동으로 받는다.']
 ];
 PP.MOVES = {};
@@ -258,7 +271,7 @@ MOVE_ROWS.forEach(function (r) {
 
 /* ───────────── 포켓몬 ───────────── */
 function S(id, name, types, b, ls, o) {
-  var s = { evolvedOnly:!!o.evolvedOnly, baseSpecies:o.baseSpecies || null, innateBoost:o.innateBoost || null, id:id, name:name, types:types, base:{ hp:b[0], atk:b[1], def:b[2], spa:b[3], spd:b[4], spe:b[5] },
+  var s = { evolvedOnly:!!o.evolvedOnly, towerOnly:!!o.towerOnly, baseSpecies:o.baseSpecies || null, innateBoost:o.innateBoost || null, id:id, name:name, types:types, base:{ hp:b[0], atk:b[1], def:b[2], spa:b[3], spd:b[4], spe:b[5] },
     learnset:ls, legendary:!!o.legendary, rarity:o.rarity, catchRate:o.catchRate, growth:o.growth, baseExp:o.baseExp,
     color:o.color, color2:o.color2, dex:o.dex, desc:o.desc };
   return s;
@@ -294,6 +307,15 @@ PP.SPECIES = {
   charmander: S('charmander','파이리',['fire'],[39,52,43,60,50,65],
     [],
     { rarity:1, catchRate:45, growth:'ms', baseExp:62, color:'#f08a3c', color2:'#f5d27a', dex:4, desc:'꼬리 끝의 불꽃으로 기분과 건강 상태를 알 수 있는 도롱뇽 포켓몬.' }),
+  chikorita: S('chikorita','치코리타',['grass'],[45,49,65,49,65,45],
+    [],
+    { rarity:1, catchRate:45, growth:'ms', baseExp:64, color:'#a8d870', color2:'#4f9a3c', dex:152, desc:'머리의 잎사귀에서 달콤한 향기가 난다. 햇볕 쬐기를 좋아하는 잎사귀 포켓몬.' }),
+  grookey: S('grookey','흥나숭',['grass'],[50,65,50,40,40,65],
+    [],
+    { rarity:1, catchRate:45, growth:'ms', baseExp:62, color:'#6cbc48', color2:'#8a5a32', dex:810, desc:'특별한 나뭇가지로 리듬을 두드리면 주변 풀과 꽃이 생기를 되찾는 꼬마원숭이 포켓몬.' }),
+  rowlet: S('rowlet','나몰빼미',['grass','flying'],[68,55,55,50,50,42],
+    [],
+    { rarity:1, catchRate:45, growth:'ms', baseExp:64, color:'#d8c39a', color2:'#6aa84f', dex:722, desc:'소리 없이 날아와 날카로운 잎사귀를 날린다. 낮에는 광합성을 하는 풀깃털 포켓몬.' }),
   rayquaza: S('rayquaza','레쿠쟈',['dragon','flying'],[105,150,90,150,90,95],
     [],
     { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#3f8f55', color2:'#f2d34a', dex:384, desc:'오존층에 살며 하늘을 날아다닌다는 천공 포켓몬.' }),
@@ -311,13 +333,13 @@ PP.SPECIES = {
     { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:306, color:'#e8483a', color2:'#f2c84a', dex:250, desc:'일곱 빛깔로 빛나는 날개로 세계의 하늘을 날아다닌다는 무지개 포켓몬.' }),
   lunala: S('lunala','루나아라',['psychic','ghost'],[137,113,89,137,107,97],
     [],
-    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#2e2a5c', color2:'#f2d36a', dex:792, desc:'달의 화신이라 불리는 문 포켓몬. 넓은 날개로 빛을 빨아들여 낮을 밤으로 바꾼다.' }),
+    { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:340, color:'#2e2a5c', color2:'#f2d36a', dex:792, desc:'달의 화신이라 불리는 문 포켓몬. 넓은 날개로 빛을 빨아들여 낮을 밤으로 바꾼다.' }),
   zacian: S('zacian','자시안',['fairy'],[92,120,115,80,115,138],
     [],
-    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#3f7fc8', color2:'#d8484a', dex:888, desc:'옛날 가라르를 구했다는 전설의 영웅 포켓몬(역전의 용사). 아름다운 몸놀림으로 적을 압도한다.' }),
+    { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#3f7fc8', color2:'#d8484a', dex:888, desc:'옛날 가라르를 구했다는 전설의 영웅 포켓몬(역전의 용사). 아름다운 몸놀림으로 적을 압도한다.' }),
   zamazenta: S('zamazenta','자마젠타',['fighting'],[92,120,115,80,115,138],
     [],
-    { legendary:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#2f5aa8', color2:'#c8443a', dex:889, desc:'자시안과 함께 가라르를 지켰다는 전설의 영웅 포켓몬(역전의 용사). 어떤 공격도 받아내는 방패 같은 몸.' })
+    { legendary:true, towerOnly:true, rarity:5, catchRate:3, growth:'slow', baseExp:335, color:'#2f5aa8', color2:'#c8443a', dex:889, desc:'자시안과 함께 가라르를 지켰다는 전설의 영웅 포켓몬(역전의 용사). 어떤 공격도 받아내는 방패 같은 몸.' })
 };
 
 /* 진화형 (덤불·보상에 등장하지 않음: evolvedOnly, rarity 0) */
@@ -373,6 +395,9 @@ var LS9 = {
   ivysaur: [[1,'vinewhip'],[1,'tackle'],[1,'growl'],[1,'growth'],[9,'leechseed'],[12,'razorleaf'],[15,'poisonpowder'],[15,'sleeppowder'],[20,'seedbomb'],[25,'takedown'],[30,'sweetscent'],[35,'synthesis'],[40,'worryseed'],[45,'powerwhip'],[50,'solarbeam']],
   venusaur: [[0,'petalblizzard'],[1,'vinewhip'],[1,'tackle'],[1,'growl'],[1,'growth'],[1,'petaldance'],[9,'leechseed'],[12,'razorleaf'],[15,'poisonpowder'],[15,'sleeppowder'],[20,'seedbomb'],[25,'takedown'],[30,'sweetscent'],[37,'synthesis'],[44,'worryseed'],[51,'powerwhip'],[58,'solarbeam']],
   charmander: [[1,'scratch'],[1,'growl'],[4,'ember'],[8,'smokescreen'],[12,'dragonbreath'],[17,'firefang'],[20,'slash'],[24,'flamethrower'],[28,'scaryface'],[32,'firespin'],[36,'inferno'],[40,'flareblitz']],
+  chikorita: [[1,'tackle'],[1,'growl'],[6,'razorleaf'],[9,'poisonpowder'],[12,'synthesis'],[17,'reflect'],[20,'magicalleaf'],[23,'sweetscent'],[28,'lightscreen'],[31,'bodyslam'],[34,'safeguard'],[39,'gigadrain'],[45,'solarbeam']],
+  grookey: [[1,'scratch'],[1,'growl'],[6,'branchpoke'],[12,'razorleaf'],[17,'screech'],[20,'knockoff'],[24,'slam'],[28,'uproar'],[32,'woodhammer']],
+  rowlet: [[1,'tackle'],[1,'growl'],[3,'leafage'],[6,'astonish'],[9,'peck'],[12,'shadowsneak'],[15,'razorleaf'],[18,'synthesis'],[21,'pluck'],[24,'nastyplot'],[27,'suckerpunch'],[30,'leafblade'],[33,'featherdance'],[36,'bravebird']],
   charmeleon: [[1,'scratch'],[1,'growl'],[1,'ember'],[1,'smokescreen'],[12,'dragonbreath'],[19,'firefang'],[24,'slash'],[30,'flamethrower'],[37,'scaryface'],[48,'inferno'],[54,'flareblitz']],
   charizard: [[0,'airslash'],[1,'scratch'],[1,'growl'],[1,'ember'],[1,'smokescreen'],[1,'heatwave'],[1,'dragonclaw'],[12,'dragonbreath'],[19,'firefang'],[24,'slash'],[30,'flamethrower'],[39,'scaryface'],[46,'firespin'],[54,'inferno'],[62,'flareblitz']],
   lucario: [[0,'aurasphere'],[1,'quickattack'],[1,'screech'],[1,'reversal'],[1,'detect'],[1,'metalclaw'],[1,'rocksmash'],[1,'helpinghand'],[1,'feint'],[1,'copycat'],[1,'vacuumwave'],[1,'finalgambit'],[1,'lifedew'],[12,'counter'],[16,'workup'],[20,'forcepalm'],[24,'calmmind'],[28,'metalsound'],[32,'quickguard'],[36,'bonerush'],[40,'swordsdance'],[44,'healpulse'],[48,'meteormash'],[52,'dragonpulse'],[56,'extremespeed'],[60,'closecombat']],
@@ -398,7 +423,7 @@ SP.zygarde.learnset = [[1,'bite'],[1,'dragonbreath'],[1,'safeguard'],[9,'crunch'
 SP.kyogre_primal.learnset = cloneLs('kyogre'); SP.mewtwo_mega_x.learnset = cloneLs('mewtwo'); SP.mewtwo_mega_y.learnset = cloneLs('mewtwo'); SP.rayquaza_mega.learnset = cloneLs('rayquaza'); SP.groudon_primal.learnset = cloneLs('groudon');
 
 PP.SPECIES_LIST = Object.keys(PP.SPECIES);
-PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly; });
+PP.WILD_LIST = PP.SPECIES_LIST.filter(function (id) { return !PP.SPECIES[id].evolvedOnly && !PP.SPECIES[id].towerOnly; });   // towerOnly = 포켓타워 보상 전용 (루나아라·자시안·자마젠타)
 PP.LEGEND_LIST = PP.WILD_LIST.filter(function (id) { return PP.SPECIES[id].legendary; });
 
 /* 진화 (포켓코인만 소모 — 포켓몬GO 방식) */

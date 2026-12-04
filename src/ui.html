@@ -175,6 +175,20 @@ h2{font-size:28px} h3{font-size:22px}
 .bingo .c.new{animation:zgstamp .5s both}
 .bingo .c.ln{box-shadow:0 0 0 3px #ffe066 inset}
 @keyframes zgstamp{0%{transform:scale(1.7) rotate(-12deg);opacity:0}70%{transform:scale(.92)}100%{transform:none;opacity:1}}
+.pl-modes{display:grid;gap:10px;margin:10px 0}
+.pl-mode{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;cursor:pointer;box-shadow:3px 4px 0 var(--ink);font-family:'Jua';color:#2b2622;transition:transform .12s}
+.pl-mode:hover{transform:translateY(-2px) rotate(-.6deg)}.pl-mode:active{transform:translate(2px,3px);box-shadow:0 0 0 var(--ink)}
+.pl-mode .em{font-size:38px;line-height:1}.pl-mode b{font-size:24px;display:block;font-weight:400}.pl-mode small{font-family:'Gaegu';font-size:16px}
+.tw-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tw-floor{font-family:'Jua';font-size:56px;line-height:1;color:#fff7e0;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
+.tw-bar{height:16px;border:3px solid var(--ink);border-radius:10px;background:#efe4cc;overflow:hidden;margin:8px 0}.tw-bar i{display:block;height:100%;background:linear-gradient(90deg,#7ad06a,#ffd23f,#ff8a4a)}
+.tw-stack{display:flex;flex-direction:column-reverse;gap:4px;margin:8px auto;max-width:360px}
+.tw-fl{display:flex;align-items:center;gap:8px;border:2.5px solid var(--ink);border-radius:8px;padding:3px 10px;font-family:'Jua';font-size:16px;background:#fffaf0;color:#2b2622}
+.tw-fl.done{background:#c9f5c4;opacity:.75}.tw-fl.cur{background:#ffd36b;transform:scale(1.06);box-shadow:3px 3px 0 var(--ink)}.tw-fl.boss{border-color:#c0392b}.tw-fl .rw{margin-left:auto;font-size:14px}
+.tw-prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tw-prize{border:3px solid var(--ink);border-radius:12px;text-align:center;padding:6px;background:#fff7d8;color:#2b2622;font-family:'Jua'}
+.tw-prize.got{background:#c9f5c4}.tw-prize.lock .art{filter:brightness(.15)}
+.tw-opp{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.tw-opp > div{width:76px;text-align:center;font-family:'Jua';font-size:13px}
 .lg-teams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
 @media (max-width:600px){.lg-teams{grid-template-columns:1fr}}
 .lg-team{border:3px solid var(--ink);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;background:var(--paper,#fffaf0);box-shadow:3px 4px 0 var(--ink);transition:transform .12s;color:#2b2622}
@@ -770,8 +784,8 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
     <div class="mb-rec" id="m-record"></div>
   </div>
   <div class="mb-cta">
-    <button class="mb-battle" data-go="normal"><span>배틀</span><small>일반전 · 이기면 코인</small></button>
-    <button class="mb-rank" data-go="ranked"><span>🏆 경쟁전</span><small>점수로 티어 올리기</small></button>
+    <button class="mb-battle" data-go="play"><span>플레이</span><small>일반전 · 경쟁전 · 포켓타워</small></button>
+    <button class="mb-rank" data-go="tower"><span>🗼 포켓타워</span><small id="mb-tw">1층부터 도전!</small></button>
   </div>
  </div>
  <div class="m-desk" id="m-desk">
@@ -780,8 +794,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   <div class="dk-top"><span class="nm" id="dk-name"></span><span class="coin"><i></i><span class="coins" id="dk-coins">0</span></span><span id="dk-tier"></span><span class="rec" id="dk-rec"></span><button class="dk-mute" id="mute3" aria-label="소리 켜기/끄기">🔊</button></div>
   <nav class="dk-left" aria-label="메인 메뉴">
     <div class="dk-menu" id="dk-menu">
-      <button class="dk-item" data-dk="normal">일반전<small>매칭 · 이기면 코인</small></button>
-      <button class="dk-item" data-dk="ranked">경쟁전<small>점수로 티어 올리기</small></button>
+      <button class="dk-item" data-dk="play">플레이<small>일반전 · 경쟁전 · 포켓타워</small></button>
       <button class="dk-item" data-dk="gacha">뽑기<small>아이템 · 볼 · 포켓몬 얻기</small></button>
       <button class="dk-item" data-dk="mons">내 포켓몬<small>팀 편성 · 상세</small></button>
       <button class="dk-item" data-dk="bag">가방<small>아이템 사용</small></button>
@@ -843,6 +856,12 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
   <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>오늘의 퀘스트</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
   <p class="small muted" id="q-reset" style="margin:2px 0 8px"></p>
   <div class="quests" id="q-list"></div>
+</section>
+
+<!-- 포켓타워 -->
+<section class="screen" id="scr-tower">
+  <div class="topnav"><button class="btn small" data-back>← 뒤로</button><h2>🗼 포켓타워</h2><div class="spacer"></div><span class="coin"><i></i><span class="coins">0</span></span></div>
+  <div id="tw-box"></div>
 </section>
 
 <!-- 포켓리그 -->
@@ -1296,6 +1315,7 @@ function goMain() {
   renderDesk();
   show('main');
   if (account.user) { tradeConnect(); checkGifts(); }
+  const tf = towerFloor(); if ($('mb-tw')) $('mb-tw').textContent = tf > TOWER_TOP ? '정복 완료!' : tf + '층 도전 중';
   leagueOnMain();
 }
 function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드에서 사용)
@@ -1304,6 +1324,8 @@ function goTo(g) {   // 메인 메뉴 항목 열기 (◇ 메뉴 · 소식 카드
   else if (g === 'normal' || g === 'ranked') startMatch(g);
   else if (g === 'trade') openTrade();
   else if (g === 'league') openLeague();
+  else if (g === 'play') openPlay();
+  else if (g === 'tower') openTower();
 }
 document.querySelectorAll('#scr-main .m-mob [data-go]').forEach(b => b.onclick = () => { snd('click'); goTo(b.dataset.go); });
 // ---------- 핸드폰 메인 (탕탕특공대식): 옆 아이콘 · 아래 탭 ----------
@@ -2172,7 +2194,7 @@ function chooseAction() {
   ctrl.querySelector('[data-a=bag]').onclick = () => battleBag(BATTLE_KINDS, a => finish(a));
   const ball = ctrl.querySelector('[data-a=ball]'); if (ball) ball.onclick = () => battleBag(['ball'], a => finish(a));
   const run = ctrl.querySelector('[data-a=run]'); if (run) run.onclick = () => finish({ type: 'run' });
-  const ff = ctrl.querySelector('[data-a=ff]'); if (ff) ff.onclick = async () => { if (await confirmBox(ctx.mode === 'wild' ? '정말 기권할까요? 패배로 처리돼요.' : '정말 기권할까요? 패배로 처리되고 1분 동안 매칭을 할 수 없어요.', '기권')) { if (ctx.mode !== 'wild') { save.mmBanUntil = Date.now() + 60000; persist(); } if (ctx.online) ctx.forfeit(); else finish({ type: 'forfeit' }); } };
+  const ff = ctrl.querySelector('[data-a=ff]'); if (ff) ff.onclick = async () => { if (await confirmBox(ctx.mode === 'wild' || ctx.mode === 'tower' ? '정말 기권할까요? 패배로 처리돼요.' : '정말 기권할까요? 패배로 처리되고 1분 동안 매칭을 할 수 없어요.', '기권')) { if (ctx.mode !== 'wild' && ctx.mode !== 'tower') { save.mmBanUntil = Date.now() + 60000; persist(); } if (ctx.online) ctx.forfeit(); else finish({ type: 'forfeit' }); } };
   if (ctx.timer) setTimer(ctx.timer, () => finish(PP.aiChoose(b, me, 'easy')));
   W.p.catch(() => { done = true; stopTimer(); ctrl.classList.add('hide'); });
   return W.p;
@@ -2231,7 +2253,7 @@ function enterBattle(ctx) {
   B = ctx; ctx.waits = new Set(); ctx.view = viewFrom(ctx.battle);
   document.querySelectorAll('#arena .ballfx, #arena .floaty').forEach(e => e.remove());
   $('fx-layer').innerHTML = '';
-  $('bt-mode').innerHTML = ({ wild: '야생 배틀', normal: '일반전', ranked: '경쟁전', league: '포켓리그' })[ctx.mode] + (ctx.online ? ' · 온라인' : ctx.kind === 'ai' ? ' · AI 트레이너' : '') + ` · vs ${esc(ctx.battle.sides[1 - ctx.me].name)}`;
+  $('bt-mode').innerHTML = ({ wild: '야생 배틀', normal: '일반전', ranked: '경쟁전', league: '포켓리그', tower: '🗼 포켓타워 ' + (TW.floor || '') + '층' })[ctx.mode] + (ctx.online ? ' · 온라인' : ctx.kind === 'ai' ? ' · AI 트레이너' : '') + ` · vs ${esc(ctx.battle.sides[1 - ctx.me].name)}`;
   $('ctrl').classList.add('hide'); $('ctrl').innerHTML = ''; $('tbox').textContent = '';
   stopTimer(); show('battle'); renderAll();
 }
@@ -2298,7 +2320,9 @@ function finishBattle(ctx, r) {
     ptsDelta = win ? clamp(Math.round(50 * perf), 0, 50) : -clamp(Math.round(50 * (1 - perf)), 0, 50);
     save.rankPts = Math.max(0, save.rankPts + ptsDelta);
   }
-  if (ctx.mode !== 'wild') { if (win) save.wins++; else if (lose) save.losses++; }
+  let towerGot = null;
+  if (ctx.mode === 'tower' && win) towerGot = towerClear(TW.floor);
+  if (ctx.mode !== 'wild' && ctx.mode !== 'tower') { if (win) save.wins++; else if (lose) save.losses++; }
   let zgFree = false;
   if (ctx.mode === 'normal' && save.zgFreeDay !== kstDay()) { save.zgFreeDay = kstDay(); bagAdd('zg_ticket10', 1); zgFree = true; }
   if (zgFree) setTimeout(cloudSave, 0);
@@ -2321,6 +2345,7 @@ function finishBattle(ctx, r) {
   if (zgFree) html += `<div class="center" style="margin:6px 0"><span style="display:inline-block;width:40px;vertical-align:middle">${PP.itemArt('zg_ticket10', 40)}</span> <b class="jua">오늘의 일반전 보상: 지가르데 뽑기 10연 무료권!</b></div>`;
   if (caughtMon) html += `<div class="center">${PP.art(caughtMon.species, { size: 130 })}<div class="jua" style="font-size:20px">${monName(caughtMon)} Lv${caughtMon.level}을(를) 잡았다!</div></div>`;
   if (coins) html += `<p class="center"><span class="coin countup"><i></i>+<span id="res-coins">0</span></span></p>`;
+  if (ctx.mode === 'tower') html += towerResultHtml(towerGot, win);
   if (ctx.mode === 'league' && (win || lose)) html += `<div class="center jua" id="res-league" style="font-size:20px;margin:6px 0">🏟 ${lgTeamTxt(save.leagueTeam)} 팀 점수 올리는 중…</div>`;
   if (ctx.mode === 'ranked') {
     html += `<div class="center jua" style="font-size:26px;color:${ptsDelta >= 0 ? '#2f8a2f' : '#b03020'}">${ptsDelta >= 0 ? '+' : ''}${ptsDelta}점</div>
@@ -2344,9 +2369,115 @@ function finishBattle(ctx, r) {
     }, 900);
   }
   if (ctx.mode === 'league' && (win || lose)) leagueReport(win);
-  $('res-ok').onclick = () => reward ? openBushes('reward') : ctx.mode === 'league' ? openLeague() : goMain();
+  $('res-ok').onclick = () => reward ? openBushes('reward') : ctx.mode === 'league' ? openLeague() : ctx.mode === 'tower' ? openTower() : goMain();
   if (coins) countUp($('res-coins'), coins);
   B = null;
+}
+
+// ======================================================================
+// 포켓타워: 100층, 층마다 AI 트레이너. 깨면 짜잘한 보상(코인·볼·사탕), 50층 루나아라 · 80층 자시안 · 100층 자마젠타
+// 저장: save.tower = { floor: 다음에 도전할 층, best: 가장 높이 깬 층 }. 지면 같은 층 다시 (같은 층은 같은 상대)
+// ======================================================================
+const TOWER_TOP = 100;
+const TOWER_MON = { 50: { id: 'lunala', lv: 50 }, 80: { id: 'zacian', lv: 60 }, 100: { id: 'zamazenta', lv: 70 } };
+const TW = { floor: 0 };
+const TOWER_BOSS = ['관장 종이접기 미나', '관장 크레파스 대장', '관장 스케치북 소라', '관장 가위바위보 진', '관장 풀칠 마스터', '사천왕 먹물 하람', '사천왕 수채화 이안', '사천왕 연필심 도겸', '챔피언 종이왕 레온', '타워 마스터 백지'];
+function towerFloor() { if (!save.tower || typeof save.tower !== 'object') save.tower = { floor: 1, best: 0 }; return save.tower.floor | 0 || 1; }
+function towerRng(f) { let a = (f * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function towerReward(f) {   // 층마다 짜잘한 보상 + 큰 층 보너스
+  const out = { coins: 8 + Math.floor(f * 0.6), items: [] };
+  if (TOWER_MON[f]) { out.mon = TOWER_MON[f]; out.coins += 100; }
+  if (f % 10 === 0) { out.coins += 40 + f; out.items.push([f >= 90 ? 'masterball' : f >= 40 ? 'ultraball' : 'greatball', f >= 90 ? 1 : 2], ['rarecandy', 2 + Math.floor(f / 30)]); if (f % 30 === 0) out.items.push(['enhance_ticket', 1]); }
+  else if (f % 5 === 0) out.items.push([f >= 50 ? 'ultraball' : 'greatball', 1], ['rarecandy', 1]);
+  else if (f % 2 === 0) out.items.push([f >= 60 ? 'greatball' : 'pokeball', f >= 30 ? 2 : 1]);
+  else out.items.push([f >= 40 ? 'superpotion' : 'potion', 1]);
+  return out;
+}
+function towerSetup(f) {   // 층 → 상대 (같은 층은 늘 같은 상대)
+  const rnd = towerRng(f), boss = f % 10 === 0;
+  const n = f < 4 ? 1 : f < 12 ? 2 : 3;
+  const lv = clamp(Math.round(5 + f * 0.66 + (boss ? 3 : 0)), 3, 100);
+  const enh = Math.min(10, Math.floor(f / 9) + (boss ? 1 : 0));
+  const ai = f < 15 ? 'easy' : f < 45 ? 'normal' : 'hard';
+  const wild = (PP.WILD_LIST || []).filter(id => PP.SPECIES[id] && (PP.SPECIES[id].rarity | 0) > 0);
+  const legends = wild.filter(id => PP.SPECIES[id].legendary), evoTo = new Set(); for (const k in (PP.EVOLUTIONS || {})) for (const e of PP.EVOLUTIONS[k]) evoTo.add(e.to);
+  const bst = id => { const b = PP.SPECIES[id].base || PP.SPECIES[id].stats || []; return Object.values(b).reduce((x, y) => x + (+y || 0), 0); };
+  const cap = f < 40 ? 330 + f * 6 : 1e9;   // 낮은 층은 종족값 합이 낮은 포켓몬만
+  let commons = wild.filter(id => !PP.SPECIES[id].legendary && !evoTo.has(id));   // 기본형만 뽑고 층이 높으면 진화
+  const weak = commons.filter(id => bst(id) <= cap); if (weak.length >= 4) commons = weak;
+  const legChance = f < 30 ? 0 : f < 50 ? (boss ? .5 : .12) : f < 75 ? (boss ? .8 : .3) : (boss ? 1 : .55);
+  const evolve = id => { for (let k = 0; k < (f >= 55 ? 2 : f >= 22 ? 1 : 0); k++) { const e = PP.EVOLUTIONS && PP.EVOLUTIONS[id]; if (e && e[0] && PP.SPECIES[e[0].to]) id = e[0].to; } return id; };
+  const used = new Set(), team = [];
+  for (let i = 0; i < n; i++) {
+    const legendy = rnd() < legChance || (boss && f >= 30 && i === n - 1);
+    const pool = (legendy ? legends : commons).filter(id => !used.has(id));
+    let id = pool.length ? pool[Math.floor(rnd() * pool.length)] : wild[0];
+    used.add(id); id = evolve(id);
+    const m = PP.makeMon(id, clamp(lv + (i === n - 1 && boss ? 2 : 0), 2, 100), rnd);
+    m.enh = Math.min(enh, (PP.ENHANCE && PP.ENHANCE.maxFor) ? PP.ENHANCE.maxFor(m.species) : enh);
+    try { PP.recalc(m); } catch (e) {}
+    m.hp = m.maxHp; team.push(m);
+  }
+  const name = boss ? TOWER_BOSS[(f / 10 - 1) % TOWER_BOSS.length] : TRAINERS[Math.floor(rnd() * TRAINERS.length)];
+  return { team, name, lv, enh, ai, boss };
+}
+function towerClear(f) {
+  towerFloor();
+  if (f !== save.tower.floor) return null;   // 이미 깬 층
+  const rw = towerReward(f), got = { floor: f, coins: rw.coins, items: rw.items, mon: null };
+  save.coins += rw.coins;
+  for (const [it, n] of rw.items) if (PP.ITEMS[it]) bagAdd(it, n);
+  if (rw.mon && PP.SPECIES[rw.mon.id]) { const m = baseMon(rw.mon.id, rw.mon.lv); addMon(m); got.mon = m; }
+  save.tower.floor = f + 1; save.tower.best = Math.max(save.tower.best | 0, f);
+  if (account.user) setTimeout(cloudSave, 0);
+  return got;
+}
+function rewardTxt(rw) { return [rw.coins ? '🪙' + rw.coins : '', ...rw.items.filter(([it]) => PP.ITEMS[it]).map(([it, n]) => itemName(it) + (n > 1 ? '×' + n : ''))].filter(Boolean).join(' · '); }
+function towerResultHtml(got, win) {
+  if (!win) return `<div class="center jua" style="font-size:20px;margin:6px 0">🗼 ${TW.floor}층 실패… 같은 상대에게 다시 도전할 수 있어요!</div>`;
+  if (!got) return '';
+  let s = `<div class="center" style="margin:8px 0"><div class="jua" style="font-size:26px">🗼 ${got.floor}층 돌파!</div><div class="jua">보상: ${esc(rewardTxt(got))}</div>
+    <div class="row" style="justify-content:center;gap:6px;margin-top:4px">${got.items.filter(([it]) => PP.ITEMS[it]).map(([it]) => `<div style="width:44px">${PP.itemArt(it, 44)}</div>`).join('')}</div>`;
+  if (got.mon) s += `<div style="margin-top:8px"><div style="width:170px;margin:0 auto">${PP.art(got.mon.species, { size: 170 })}</div><div class="jua" style="font-size:24px;color:#c0392b">${monName(got.mon)} Lv${got.mon.level}을(를) 얻었다!</div></div>`;
+  if (got.floor >= TOWER_TOP) s += '<div class="jua" style="font-size:28px;color:#2f8a2f">🎊 포켓타워 정복! 대단해요!</div>';
+  return s + '</div>';
+}
+function openTower() {
+  const f = towerFloor();
+  show('tower');
+  const box = $('tw-box');
+  const done = f > TOWER_TOP;
+  const prizes = Object.entries(TOWER_MON).map(([fl, p]) => { const got = (save.tower.best | 0) >= +fl; return `<div class="tw-prize ${got ? 'got' : 'lock'}"><div class="art" style="width:90px;margin:0 auto">${PP.art(p.id, { size: 90 })}</div>${fl}층<br>${got ? '✔ 받음' : esc(sp(p.id).name) + ' Lv' + p.lv}</div>`; }).join('');
+  const stack = [];
+  for (let k = Math.max(1, f - 2); k <= Math.min(TOWER_TOP, f + 3); k++) stack.push(`<div class="tw-fl ${k < f ? 'done' : k === f ? 'cur' : ''} ${k % 10 === 0 ? 'boss' : ''}">${k % 10 === 0 ? '👑' : '🗼'} ${k}층${k === f ? ' ← 지금' : ''}<span class="rw">${TOWER_MON[k] ? '🎁 ' + esc(sp(TOWER_MON[k].id).name) : esc(rewardTxt(towerReward(k)))}</span></div>`);
+  let opp = '';
+  if (!done) {
+    const S = towerSetup(f);
+    opp = `<div class="card lined" style="margin-top:10px"><h3 style="margin-top:0">${S.boss ? '👑 보스 층!' : '다음 상대'} — ${esc(S.name)}</h3>
+      <div class="tw-opp">${S.team.map(m => `<div>${PP.art(m.species, { size: 70 })}${esc(sp(m.species).name)}<br>Lv${m.level}${m.enh ? ' +' + m.enh : ''}</div>`).join('')}</div>
+      <div class="small center muted">AI ${({ easy: '쉬움', normal: '보통', hard: '어려움' })[S.ai]} · 지면 같은 상대에게 다시 도전할 수 있어요</div>
+      <div class="center" style="margin-top:8px"><button class="btn red" id="tw-go" style="font-size:26px;padding:10px 34px">⚔ ${f}층 도전!</button></div></div>`;
+  }
+  box.innerHTML = `<div class="card lined tape"><div class="tw-head"><div class="tw-floor">${done ? '정복!' : f + '층'}</div><div style="flex:1;min-width:180px"><div class="jua">${done ? '100층을 모두 깼어요!' : '100층까지 올라가자!'} · 최고 기록 ${save.tower.best | 0}층</div><div class="tw-bar"><i style="width:${Math.min(100, (save.tower.best | 0))}%"></i></div><div class="small">층마다 코인·볼·사탕! 10층마다 보스와 큰 보상.</div></div></div>
+      <div class="tw-prizes">${prizes}</div></div>
+    ${opp}
+    <div class="tw-stack">${stack.join('')}</div>`;
+  const go = $('tw-go');
+  if (go) go.onclick = () => {
+    if (!teamMons().length) return toast('팀에 포켓몬이 없어요');
+    const S = towerSetup(f); TW.floor = f; snd('click');
+    startLocalBattle({ kind: 'ai', mode: 'tower', oppTeam: S.team, oppName: S.name, ai: S.ai });
+  };
+}
+function openPlay() {
+  const f = towerFloor();
+  const box = modal(`<h3>⚔ 플레이</h3><div class="pl-modes">
+    <button class="pl-mode" data-p="normal" style="background:#ffd98a"><span class="em">⚔</span><span><b>일반전</b><small>다른 트레이너와 매칭 · 이기면 코인 50~100</small></span></button>
+    <button class="pl-mode" data-p="ranked" style="background:#bcd8ff"><span class="em">🏆</span><span><b>경쟁전</b><small>점수로 티어 올리기 · ${esc(TIERS[myTier()])}</small></span></button>
+    <button class="pl-mode" data-p="tower" style="background:#c9f0b8"><span class="em">🗼</span><span><b>포켓타워</b><small>${f > TOWER_TOP ? '정복 완료!' : f + '층 도전 중'} · 50층 루나아라 · 80층 자시안 · 100층 자마젠타</small></span></button>
+  </div><div class="row" style="justify-content:flex-end"><button class="btn" id="pl-x">닫기</button></div>`);
+  box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { snd('click'); closeModal(); goTo(b.dataset.p); });
+  box.querySelector('#pl-x').onclick = closeModal;
 }
 
 // ======================================================================
@@ -2842,8 +2973,10 @@ if (typeof PP.uiArt === 'function') {
 // ---------- 메인 메뉴 (PC·모바일 같은 레이아웃) ----------
 const canHover = () => window.matchMedia('(hover:hover)').matches;
 const isDesk = () => window.matchMedia('(min-width:900px)').matches;
-const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n4';
+const NEWS_KEY = 'pokepaper_news_hide', NEWS_VER = 'n5';
 const NEWS = [
+  { tag: '새 모드', ttl: '포켓타워 100층 도전!', txt: '플레이 → 포켓타워! 층마다 코인·볼·사탕, 10층마다 보스. 50층 루나아라 · 80층 자시안 · 100층 자마젠타를 손에 넣자!', pics: ['lunala', 'zacian', 'zamazenta'], go: 'tower', btn: '포켓타워 가기' },
+  { tag: '새 포켓몬', ttl: '치코리타 · 흥나숭 · 나몰빼미', txt: '풀 타입 친구들이 덤불에 숨었어요! 포켓몬 얻기에서 만나 보세요.', pics: ['chikorita', 'grookey', 'rowlet'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '새 모드', ttl: '포켓리그 개막!', txt: '세 팀 중 하나를 골라 매일 저녁 7시~9시 리그전! 이기면 팀 +30점. 매주 1등 팀은 모두 600코인 + 하이퍼볼 2개!', items: ['ultraball'], go: 'league', btn: '포켓리그 가기' },
   { tag: '새 포켓몬', ttl: '메가뮤츠 X · Y 출현!', txt: '야생에서 뮤츠가 나타나면 30% 확률로 메가진화한 모습! X일지 Y일지는 무작위. 볼로 잡으면 메가 모습 그대로 내 포켓몬이 돼요.', pics: ['mewtwo_mega_x', 'mewtwo_mega_y'], go: 'mon', btn: '포켓몬 얻으러 가기' },
   { tag: '이벤트', ttl: '지가르데 빙고 뽑기 오픈!', txt: '1회 10코인 · 10연 100코인! 뽑을 때마다 빙고 숫자를 모아 줄 보상을 받고, 전체 빙고면 지가르데 알! 알은 같은 뽑기에서 나오는 망치로 깨요. 일반전 하루 한 판이면 무료 10연권!', items: ['zygarde_egg', 'zygarde_hammer', 'zg_ticket10'], go: 'zygarde', btn: '빙고 뽑으러 가기' },
@@ -2885,6 +3018,7 @@ function openHelp() {
     <h4>🏆 일반전 · 경쟁전</h4><p>일반전은 이기면 코인을 많이 받아요. 경쟁전은 성과에 따라 점수가 오르내리고, 100점마다 티어가 올라가요 (브론즈 → 포켓챔피언).</p>
     <h4>🎁 뽑기</h4><p>일반 뽑기(회복약·사탕), 스페셜 뽑기(지닌 물건·확정권), 볼 뽑기(몬스터볼~마스터볼). 포켓몬 얻기는 덤불을 골라 야생 포켓몬과 배틀하고 볼로 잡아요.</p>
     <h4>🔨 강화 · 진화</h4><p>코인으로 +10까지 강화해 능력치를 올려요. 진화는 정해진 코인만 모으면 바로!</p>
+    <h4>🗼 포켓타워</h4><p>메인의 플레이 → 포켓타워. AI 트레이너를 이기며 100층까지! 층마다 코인·볼·사탕, 10층마다 보스. 50층 루나아라, 80층 자시안, 100층 자마젠타 (야생에선 안 나와요).</p>
     <h4>🏟 포켓리그</h4><p>세 팀(크레용 드래곤즈 · 연필 썬더볼츠 · 종이학 웨이브) 중 하나에 들어가 매일 저녁 7시~9시에 리그전! 이기면 팀 +30점, 져도 +10점. 매주 1등 팀은 600코인 + 하이퍼볼 2개.</p>
     <h4>📝 퀘스트</h4><p>매일 밤 12시(한국 시간)에 새 퀘스트 3개. 끝내면 코인 보상!</p>
     <h4>⌨ 조작 (PC)</h4><p>↑/↓ 로 메뉴 이동, Enter 로 열기, Esc 로 뒤로 가기.</p></div>
@@ -2902,6 +3036,7 @@ function newsGo(n) {
   if (n.go === 'mon' || n.go === 'ball' || n.go === 'zygarde') { gachaTab = n.go; openGacha(); }
   else if (n.go === 'evo') { enhTab = 'evo'; openEnhance(); }
   else if (n.go === 'league') openLeague();
+  else if (n.go === 'tower') openTower();
 }
 function renderDesk() {
   if (!save) return;
@@ -2941,7 +3076,7 @@ $('dk-news').addEventListener('mouseleave', () => newsHover = false);
 $('dk-hide').onchange = () => { try { localStorage.setItem(NEWS_KEY, $('dk-hide').checked ? NEWS_VER : ''); } catch (e) {} snd('tick'); $('dk-news').style.display = $('dk-hide').checked ? 'none' : ''; };
 newsT = setInterval(() => { if (current === 'main' && isDesk() && !newsHover && !document.hidden && !$('modal').classList.contains('on')) newsShow(newsIdx + 1); }, 6000);
 // 키보드: ↑/↓ 이동, Enter 열기, Esc 뒤로
-const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league'];
+const ESC_BACK = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league', 'tower'];
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable);
@@ -2962,7 +3097,7 @@ document.addEventListener('keydown', e => {
 
 
 // ---------- PC 공통 화면 틀 (메인 외 화면) ----------
-const SHELL_SCREENS = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league', 'bush', 'match', 'result'];
+const SHELL_SCREENS = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league', 'tower', 'bush', 'match', 'result'];
 const TAB_SCREENS = { gacha: '#g-tabs .tab', enhance: '#scr-enhance .tabs .tab' };
 function shellUpdate(id) {
   const on = SHELL_SCREENS.includes(id) && !!save;
@@ -2970,7 +3105,7 @@ function shellUpdate(id) {
   if (!on) return;
   $('dk-s-name').innerHTML = esc(save.name) + (isOwner() ? ownerBadge(save.name) : '') + (account.user ? '' : ' <span class="chip">게스트</span>');
   $('dk-s-tier').innerHTML = tierBadge(save.rankPts);
-  const back = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league'].includes(id);
+  const back = ['gacha', 'bag', 'mons', 'enhance', 'quest', 'league', 'tower'].includes(id);
   $('dk-skeys').innerHTML = `<span>🖱 선택</span>${TAB_SCREENS[id] ? '<span><kbd>↑</kbd><kbd>↓</kbd> 메뉴 이동</span>' : ''}${back ? '<span><kbd>Esc</kbd> 뒤로</span>' : ''}`;
 }
 (function () {
@@ -3064,13 +3199,16 @@ const CODE_GIFTS = [
   { id: 'g1203-judong-kyogre', to: '주똥', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-159-kyogre', to: '159왜있지', species: 'kyogre_primal', level: 50 },
   { id: 'g1203-judong-rayquaza-mega', to: '주똥', species: 'rayquaza_mega', level: 50 },
+  { id: 'g1204-eom-coins500', to: '엄', coins: 500 },
 ];
 function codeGifts() {
   if (!account.user || !save || !account.profileNick) return [];
   save.giftsGot = Array.isArray(save.giftsGot) ? save.giftsGot : [];
   const got = [];
   for (const g of CODE_GIFTS) {
-    if (g.to !== account.profileNick || save.giftsGot.includes(g.id) || !PP.SPECIES[g.species]) continue;
+    if (g.to !== account.profileNick || save.giftsGot.includes(g.id)) continue;
+    if (g.coins) { save.giftsGot.push(g.id); save.coins = (save.coins | 0) + g.coins; got.push({ coins: g.coins }); continue; }
+    if (!PP.SPECIES[g.species]) continue;
     save.giftsGot.push(g.id);
     const m = baseMon(g.species, g.level); addMon(m); got.push(m);
   }
