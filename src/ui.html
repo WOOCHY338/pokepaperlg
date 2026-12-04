@@ -238,6 +238,21 @@ h2{font-size:28px} h3{font-size:22px}
 @keyframes bigshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 
 /* ---------- match ---------- */
+.cp{display:inline-block;font-family:var(--jua, inherit);font-size:12px;line-height:1;padding:2px 6px;border-radius:8px;background:#2f2a24;color:#ffe27a;letter-spacing:.3px;vertical-align:middle}
+.mt-found{animation:pop .35s ease}
+.mt-found h2{font-size:30px;margin:4px 0;color:#c0392b}
+.mt-vs{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mt-side{flex:1;min-width:180px;border:3px solid var(--ink);border-radius:14px;padding:8px;background:#fffdf5}
+.mt-side.opp{background:#fff1ec}
+.mt-side .nm{font-family:var(--jua, inherit);font-size:20px}
+.mt-side .mons{display:flex;justify-content:center;gap:4px;margin:6px 0}
+.mt-side .mons>div{width:64px;font-size:11px}
+.mt-vs .vs{font-family:var(--jua, inherit);font-size:34px;color:#c0392b}
+.mt-bar{height:10px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:8px auto;max-width:320px;background:#fff}
+.mt-bar i{display:block;height:100%;background:#f4b400;transition:width 1s linear}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.mb-tm .cp{display:block;font-size:10px;padding:1px 3px;margin-top:1px}
+.mb-tcp{font-size:13px;align-self:center;padding:0 4px}
 .radar{width:150px;height:150px;margin:16px auto;border:4px dashed var(--ink);border-radius:50%;position:relative;animation:spin 4s linear infinite}
 .radar::after{content:'';position:absolute;left:50%;top:6px;width:20px;height:20px;margin-left:-10px;background:var(--red);border:3px solid var(--ink);border-radius:50%}
 .bigtime{font-family:'Jua';font-size:44px}
@@ -886,6 +901,7 @@ body.inbattle.online .chatbtn{display:block;top:6px;bottom:auto;left:auto;right:
     <div class="bigtime" id="mt-time">0초</div>
     <div id="mt-info" class="jua"></div>
     <div id="mt-status" class="small muted" style="min-height:24px"></div>
+    <div id="mt-found" style="display:none"></div>
     <div class="row" style="justify-content:center;margin-top:12px">
       <button class="btn" id="mt-cancel">취소</button>
       <button class="btn yellow" id="mt-ai" style="display:none">AI 트레이너와 대전</button>
@@ -1085,6 +1101,15 @@ async function cloudLoad() {
 const bagAdd = (id, n = 1) => { save.bag[id] = (save.bag[id] || 0) + n; if (save.bag[id] <= 0) delete save.bag[id]; };
 const monByUid = uid => save.mons.find(m => m.uid === uid);
 const teamMons = () => save.team.map(monByUid).filter(Boolean);
+function monCP(m) {   // 전투력: 능력치(레벨·강화·개체값 포함)로 계산
+  try {
+    m = { species: m.species, level: m.level, enh: m.enh, ivs: m.ivs, hp: 1, maxHp: 0 }; PP.recalc(m);   // 배틀 중 변화와 상관없이 늘 같은 값
+    const s = m.stats || {}, off = Math.max(s.atk | 0, s.spa | 0), bulk = Math.sqrt(((s.def | 0) + (s.spd | 0)) / 2), hp = Math.sqrt(m.maxHp | 0), spe = 1 + (s.spe | 0) / 400;
+    return Math.max(10, Math.round(off * bulk * hp * spe / 10));
+  } catch (e) { return 10; }
+}
+const teamCP = list => list.reduce((a, m) => a + monCP(m), 0);
+const cpTag = m => `<b class="cp">CP ${monCP(m)}</b>`;
 const teamAvg = () => { const t = teamMons(); return t.length ? Math.round(t.reduce((a, m) => a + m.level, 0) / t.length) : 10; };
 function addMon(m) {
   while (save.mons.some(x => x.uid === m.uid)) m.uid = 'm' + Math.random().toString(36).slice(2, 10);
@@ -1303,10 +1328,10 @@ function goMain() {
   $('m-record').textContent = `${save.wins}승 ${save.losses}패`;
   $('m-logout').textContent = account.user ? '로그아웃' : '처음 화면';
   const tm = teamMons(), lead = tm[0] || save.mons[0];
-  $('m-team').innerHTML = tm.map((m, i) => `<div class="mb-tm${i ? '' : ' on'}">${PP.art(m.species, { size: 44 })}<i>Lv${m.level}</i></div>`).join('') || '<span class="muted">팀이 비어 있어요</span>';
+  $('m-team').innerHTML = tm.map((m, i) => `<div class="mb-tm${i ? '' : ' on'}">${PP.art(m.species, { size: 44 })}<i>Lv${m.level}</i>${cpTag(m)}</div>`).join('') + (tm.length ? `<div class="mb-tcp jua">팀 CP <b>${teamCP(tm)}</b></div>` : '') || '<span class="muted">팀이 비어 있어요</span>';
   if (!isDesk()) {   // 핸드폰 메인: 대표 포켓몬 크게
     $('mb-lead').innerHTML = lead ? PP.art(lead.species, { size: 240 }) : '';
-    $('mb-leadnm').innerHTML = lead ? `${monName(lead)} <small>Lv${lead.level}</small>` : '';
+    $('mb-leadnm').innerHTML = lead ? `${monName(lead)} <small>Lv${lead.level}</small> ${cpTag(lead)}` : '';
     $('mb-face').innerHTML = lead ? PP.art(lead.species, { size: 40 }) : '';
     $('mb-n-mons').innerHTML = lead ? PP.art(lead.species, { size: 34 }) : '📘';
     $('mb-snd').textContent = $('mute').textContent;
@@ -1644,7 +1669,7 @@ function openMons() {
     const inTeam = save.team.includes(m.uid);
     const d = document.createElement('div'); d.className = 'mon' + (inTeam ? ' inteam' : '');
     d.innerHTML = `${inTeam ? `<div class="star">★${save.team.indexOf(m.uid) + 1}</div>` : ''}${PP.art(m.species, { size: 110 })}
-      <div class="nm">${monName(m)} <span class="small">Lv${m.level}</span></div><div class="types">${sp(m.species).types.map(typeChip).join('')}</div>
+      <div class="nm">${monName(m)} <span class="small">Lv${m.level}</span></div><div>${cpTag(m)}</div><div class="types">${sp(m.species).types.map(typeChip).join('')}</div>
       <div class="hpline"><i style="width:${Math.round(m.hp / m.maxHp * 100)}%"></i></div>
       <button class="btn small ${inTeam ? '' : 'yellow'}" data-t>${inTeam ? '팀에서 빼기' : '팀에 넣기'}</button>`;
     d.querySelector('[data-t]').onclick = e => { e.stopPropagation(); toggleTeam(m.uid); openMons(); };
@@ -1678,7 +1703,7 @@ function monDetail(m) {
   let xp = null; try { if (typeof PP.expProgress === 'function') xp = PP.expProgress(m); } catch (e) {}
   const box = modal(`<div class="row" style="align-items:flex-start">
       <div style="flex:none">${PP.art(m.species, { size: 140 })}</div>
-      <div style="flex:1;min-width:170px"><h2 style="margin:0">${monName(m)}</h2><div>Lv${m.level}${m.enh ? ' · 강화 +' + m.enh : ''}</div>
+      <div style="flex:1;min-width:170px"><h2 style="margin:0">${monName(m)}</h2><div>Lv${m.level}${m.enh ? ' · 강화 +' + m.enh : ''} ${cpTag(m)}</div>
       ${xp ? `<div class="small">EXP ${xp.cur} / ${xp.need}</div><div class="hpline" style="margin:2px 0 4px"><i style="width:${Math.round(xp.ratio * 100)}%;background:var(--blue)"></i></div>` : `<div class="small">EXP ${m.exp | 0}</div>`}
       <div class="types" style="justify-content:flex-start">${sp(m.species).types.map(typeChip).join('')}${sp(m.species).legendary ? ' <span class="chip" style="background:#f3e0ff">전설</span>' : ''}</div>
       <div>HP ${m.hp}/${m.maxHp}${m.status ? ' · <span class="st ' + m.status + '">' + STATUS_KO[m.status] + '</span>' : ''}</div></div></div>
@@ -2016,7 +2041,7 @@ function renderInfo(s) {
   const P = pos(s), S = B.view.sides[s], m = S.team[S.active];
   if (!m) return;
   const r = m.hp / m.maxHp;
-  $('in-' + P).innerHTML = `<div class="n">${monName(m)}${STATUS_KO[m.status] ? `<span class="st ${m.status}">${STATUS_KO[m.status]}</span>` : ''}<span class="lv">Lv${m.level | 0}</span></div>
+  $('in-' + P).innerHTML = `<div class="n">${monName(m)}${STATUS_KO[m.status] ? `<span class="st ${m.status}">${STATUS_KO[m.status]}</span>` : ''}<span class="lv">Lv${m.level | 0}</span> ${cpTag(m)}</div>
     <div class="hpwrap">HP<div class="hpbar"><b style="width:${r * 100}%"></b><i style="width:${r * 100}%;background-color:${hpColor(r)}"></i><span class="fl"></span></div></div>
     ${P === 'me' ? `<div class="hpnum">${m.hp} / ${m.maxHp}</div>` : ''}
     <div class="pips">${S.team.map(x => `<i class="${x.hp <= 0 ? 'dead' : ''}"></i>`).join('')}</div>`;
@@ -2405,15 +2430,18 @@ function towerSetup(f) {   // 층 → 상대 (같은 층은 늘 같은 상대)
   const cap = f < 40 ? 330 + f * 6 : 1e9;   // 낮은 층은 종족값 합이 낮은 포켓몬만
   let commons = wild.filter(id => !PP.SPECIES[id].legendary && !evoTo.has(id));   // 기본형만 뽑고 층이 높으면 진화
   const weak = commons.filter(id => bst(id) <= cap); if (weak.length >= 4) commons = weak;
+  if (f >= 40) { const strong = commons.filter(id => bst(evolveId(id)) >= 480); if (strong.length >= 3) commons = strong; }   // 높은 층엔 약한 포켓몬 X
+  const minLeg = f >= 85 ? 3 : f >= 65 ? 2 : f >= 40 ? 1 : 0;   // 높은 층은 전설이 최소 몇 마리
   const legChance = f < 30 ? 0 : f < 50 ? (boss ? .5 : .12) : f < 75 ? (boss ? .8 : .3) : (boss ? 1 : .55);
+  function evolveId(id) { for (let k = 0; k < (f >= 55 ? 2 : f >= 22 ? 1 : 0); k++) { const e = PP.EVOLUTIONS && PP.EVOLUTIONS[id]; if (e && e[0] && PP.SPECIES[e[0].to]) id = e[0].to; } return id; }
   const evolve = id => { for (let k = 0; k < (f >= 55 ? 2 : f >= 22 ? 1 : 0); k++) { const e = PP.EVOLUTIONS && PP.EVOLUTIONS[id]; if (e && e[0] && PP.SPECIES[e[0].to]) id = e[0].to; } return id; };
   const used = new Set(), team = [];
   for (let i = 0; i < n; i++) {
-    const legendy = rnd() < legChance || (boss && f >= 30 && i === n - 1);
+    const legendy = rnd() < legChance || (boss && f >= 30 && i === n - 1) || i >= n - minLeg;
     const pool = (legendy ? legends : commons).filter(id => !used.has(id));
     let id = pool.length ? pool[Math.floor(rnd() * pool.length)] : wild[0];
     used.add(id); id = evolve(id);
-    const m = PP.makeMon(id, clamp(lv + (i === n - 1 && boss ? 2 : 0), 2, 100), rnd);
+    const m = PP.makeMon(id, clamp(lv + (i === n - 1 && boss ? 2 : 0) + (!PP.SPECIES[id].legendary && f >= 40 ? Math.floor(f / 12) : 0), 2, 100), rnd);
     m.enh = Math.min(enh, (PP.ENHANCE && PP.ENHANCE.maxFor) ? PP.ENHANCE.maxFor(m.species) : enh);
     try { PP.recalc(m); } catch (e) {}
     m.hp = m.maxHp; team.push(m);
@@ -2454,7 +2482,7 @@ function openTower() {
   if (!done) {
     const S = towerSetup(f);
     opp = `<div class="card lined" style="margin-top:10px"><h3 style="margin-top:0">${S.boss ? '👑 보스 층!' : '다음 상대'} — ${esc(S.name)}</h3>
-      <div class="tw-opp">${S.team.map(m => `<div>${PP.art(m.species, { size: 70 })}${esc(sp(m.species).name)}<br>Lv${m.level}${m.enh ? ' +' + m.enh : ''}</div>`).join('')}</div>
+      <div class="tw-opp">${S.team.map(m => `<div>${PP.art(m.species, { size: 70 })}${esc(sp(m.species).name)}<br>Lv${m.level}${m.enh ? ' +' + m.enh : ''}<br>${cpTag(m)}</div>`).join('')}</div><div class="center jua" style="margin-top:4px">상대 팀 CP <b>${teamCP(S.team)}</b> · 내 팀 CP <b>${teamCP(teamMons())}</b></div>
       <div class="small center muted">AI ${({ easy: '쉬움', normal: '보통', hard: '어려움' })[S.ai]} · 지면 같은 상대에게 다시 도전할 수 있어요</div>
       <div class="center" style="margin-top:8px"><button class="btn red" id="tw-go" style="font-size:26px;padding:10px 34px">⚔ ${f}층 도전!</button></div></div>`;
   }
@@ -2632,6 +2660,7 @@ function startMatch(mode) {
   $('mt-ai').style.display = (!sb && mode !== 'ranked') ? '' : 'none';
   if (!sb && mode === 'ranked') $('mt-status').textContent = '매칭 서버에 연결할 수 없어요. 경쟁전은 실제 플레이어와만 할 수 있어요.';
   $('mt-time').textContent = '0초';
+  mtFoundHide();
   show('match');
   MM.iv = setInterval(mmTick, 1000);
   if (!sb) return;
@@ -2648,6 +2677,39 @@ function startMatch(mode) {
       if (MM.mode !== 'ranked') $('mt-ai').style.display = '';
     }
   });
+}
+function mtFoundHide() {
+  const box = $('mt-found'); if (!box) return;
+  box.style.display = 'none'; box.innerHTML = '';
+  for (const id of ['mt-title', 'mt-time', 'mt-info']) if ($(id)) $(id).style.display = '';
+  const r = document.querySelector('#scr-match .radar'); if (r) r.style.display = '';
+}
+// 롤처럼: 상대를 찾으면 누구인지 보여 주고 수락/거절 (10초)
+function mtFoundShow(net, onAccept, onDecline) {
+  const box = $('mt-found');
+  for (const id of ['mt-title', 'mt-time', 'mt-info']) if ($(id)) $(id).style.display = 'none';
+  const r = document.querySelector('#scr-match .radar'); if (r) r.style.display = 'none';
+  const mine = teamMons();
+  const opp = (Array.isArray(net.oppTeam) ? net.oppTeam : []).filter(m => m && PP.SPECIES[m.species]).slice(0, 3).map(sanitizeMon);
+  const side = (cls, name, tier, list) => `<div class="mt-side ${cls}"><div class="nm">${esc(name)}</div><div class="small">${tier != null && TIERS[tier] ? TIERS[tier] : ''}</div>
+    <div class="mons">${list.map(m => `<div>${PP.art(m.species, { size: 64 })}<div>${esc(sp(m.species).name)}</div><div>Lv${m.level}${m.enh ? ' +' + m.enh : ''}</div>${cpTag(m)}</div>`).join('')}</div>
+    <div class="jua">팀 CP <b>${teamCP(list)}</b></div></div>`;
+  box.innerHTML = `<div class="mt-found"><h2>⚔ 매치 발견!</h2>
+    <div class="mt-vs">${side('', save.name, myTier(), mine)}<div class="vs">VS</div>${side('opp', net.oppName, net.oppTier, opp)}</div>
+    <div class="mt-bar"><i id="mt-bar" style="width:100%"></i></div><div class="jua" id="mt-left">10초 안에 수락하세요</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="mt-no">거절</button><button class="btn yellow" id="mt-yes" style="font-size:20px;padding:10px 26px">✔ 수락</button></div></div>`;
+  box.style.display = '';
+  try { snd(SFX.win || SFX.ok || SFX.click); } catch (e) {}
+  let left = 10, done = false;
+  requestAnimationFrame(() => { const b = $('mt-bar'); if (b) b.style.width = '90%'; });
+  const iv = setInterval(() => {
+    if (done || !box.isConnected || box.style.display === 'none') return clearInterval(iv);
+    left--; const b = $('mt-bar'); if (b) b.style.width = Math.max(0, left * 10 - 10) + '%';
+    if ($('mt-left')) $('mt-left').textContent = left > 0 ? left + '초 안에 수락하세요' : '시간 초과';
+    if (left <= 0) { clearInterval(iv); if (!done) { done = true; onDecline(true); } }
+  }, 1000);
+  $('mt-yes').onclick = () => { if (done) return; done = true; clearInterval(iv); $('mt-yes').disabled = $('mt-no').disabled = true; if ($('mt-left')) $('mt-left').textContent = '✔ 수락! 상대를 기다리는 중…'; onAccept(); };
+  $('mt-no').onclick = () => { if (done) return; done = true; clearInterval(iv); onDecline(false); };
 }
 function mmSend(event, payload) { if (MM.ch && MM.ready) MM.ch.send({ type: 'broadcast', event, payload }).catch?.(() => {}); }
 function mmTick(noTime) {
@@ -2720,6 +2782,7 @@ function sanitizeMon(m) {   // never trust a team that came over the network
 function stripBattle(b) { const c = clone(b); if (Array.isArray(c.log)) c.log = []; return c; }
 
 function joinRoom(room, isHost, oppId) {
+  const useAccept = !!MM.on;   // 일반 매칭만 수락 화면 (리그전 대회 등 MM.on=false 는 바로 시작)
   const net = { host: isHost, oppName: '상대', seq: -1, last: null, lastHeard: Date.now(), started: false, closed: false, inbox: {}, stepWaiters: {} };
   MM.net = net;
   const myTeam = teamMons().map(freshCopy);
@@ -2731,9 +2794,20 @@ function joinRoom(room, isHost, oppId) {
     switch (m.t) {
       case 'hello':
         net.oppName = String(m.name || '상대').slice(0, 12);
-        if (isHost && !net.started) { net.oppTeam = m.team; hostStart(); }
-        else if (!isHost && !net.started) link.send({ t: 'hello', name: save.name, team: myTeam, tier: myTier() });
+        if (net.started) break;
+        net.oppTeam = m.team; net.oppTier = m.tier | 0;
+        if (!isHost) link.send({ t: 'hello', name: save.name, team: myTeam, tier: myTier() });
+        if (!useAccept) { if (isHost) hostStart(); break; }
+        if (!net.shown) {
+          net.shown = Date.now();
+          $('mt-status').textContent = '';
+          mtFoundShow(net, () => { net.myOk = true; link.send({ t: 'ok' }); maybeStart(); }, timeout => {
+            net.close(true); mmCleanup(); mtFoundHide();
+            toast(timeout ? '시간 안에 수락하지 않아서 매칭이 취소됐어요' : '매치를 거절했어요'); goMain();
+          });
+        }
         break;
+      case 'ok': net.oppOk = true; maybeStart(); break;
       case 'start': if (!isHost && !net.started) guestStart(m); break;
       case 'step': if (!isHost) { net.stepMsgs = net.stepMsgs || {}; net.stepMsgs[m.seq] = m; const w = net.stepWaiters[m.seq]; if (w) w(m); } break;
       case 'in': if (isHost) { if (m.seq < net.seq && net.last) link.send(net.last); else if (m.seq === net.seq) { net.inbox[m.seq] = m.a; const w = net.guestWaiter; if (w) w(); } } break;
@@ -2743,11 +2817,13 @@ function joinRoom(room, isHost, oppId) {
       case 'bye': if (ctx && !ctx.finished) endOnline('상대가 나갔어요!', ctx.me); else if (!net.started) backToSearch(); break;
     }
   });
+  function maybeStart() { if (isHost && !net.started && net.myOk && net.oppOk) hostStart(); }
   net.close = (bye) => { if (net.closed) return; chatBattle(null); if (bye) { link.send({ t: 'bye' }); } net.closed = true; clearInterval(net.beat); link.close(); if (MM.net === net) MM.net = null; };
   function backToSearch() {
     net.close(true);
     if (!MM.on) return;
-    MM.busy = false; MM.offer = null; $('mt-status').textContent = '연결 실패… 다시 찾는 중';
+    const wasShown = net.shown; mtFoundHide();
+    MM.busy = false; MM.offer = null; $('mt-status').textContent = wasShown ? '상대가 수락하지 않았어요… 다시 찾는 중' : '연결 실패… 다시 찾는 중';
   }
   // heartbeat: hello until started, then pings. 20 s silence after start → win by disconnect
   const t0 = Date.now();
@@ -2755,7 +2831,8 @@ function joinRoom(room, isHost, oppId) {
     if (net.closed) return clearInterval(net.beat);
     if (!net.started) {
       if (isHost) link.send({ t: 'hello', name: save.name, team: myTeam, tier: myTier() });
-      if (Date.now() - t0 > 10000) backToSearch();
+      if (!isHost && net.myOk) link.send({ t: 'ok' });
+      if (Date.now() - (net.shown || t0) > (net.shown ? 16000 : 10000)) backToSearch();
       return;
     }
     link.send({ t: 'ping', seq: net.seq });
@@ -2770,7 +2847,7 @@ function joinRoom(room, isHost, oppId) {
     finishBattle(ctx, { winner, note, perf });
   }
   function makeCtx(battle, me) {
-    mmCleanup();
+    mmCleanup(); mtFoundHide();
     net.started = true;
     ctx = { battle, me, kind: 'online', mode: MM.mode || ctxMode, online: true, timer: 40, origTeam, cleanup: () => net.close(false) };
     chatBattle(msg => link.send({ t: 'chat', name: msg.name, tier: msg.tier, text: msg.text, ts: msg.ts }), net.oppName);
@@ -3549,7 +3626,7 @@ async function tryFinishTrade() {
 window.addEventListener('pagehide', () => { if (TRADE.cur && !TRADE.cur.done) TRADE.cur.send('cancel', {}); });
 
 // ---------- 첫 실행 인트로 만화 (showIntro) ----------
-const INTRO_KEY = 'pokepaper_intro_seen';
+const INTRO_KEY = 'pokepaper_intro_seen2';   // 2026-12-04: 모두에게 다시 1번
 function introSeen() { try { return localStorage.getItem(INTRO_KEY) === '1'; } catch (e) { return true; } }
 function showIntro() {
   return new Promise(resolve => {
